@@ -88,7 +88,7 @@ quantity! {
         @standard_cubic_meter_per_minute: 1_E5 * prefix!(none) / 8.314_462_618 / 273.15 / 60.0;
             "m³(STP)/min", "standard cubic meter per minute", "standard cubic meters per minute";
         @standard_cubic_foot_per_minute: 1_E5 * 2.831_685_E-2 / 8.314_462_618 / 273.15 / 60.0;
-            "scfm", "standard cubic foot per hour", "standard cubic feet per hour";
+            "scfm", "standard cubic foot per minute", "standard cubic feet per minute";
     }
 }
 
@@ -167,5 +167,19 @@ mod tests {
                         / CatalyticActivity::new::<CA>(V::one())));
             }
         }
+    }
+
+    #[test]
+    fn standard_cubic_foot_per_minute_description() {
+        use crate::si::catalytic_activity as ca;
+        use crate::si::Unit;
+
+        assert_eq!("scfm", ca::standard_cubic_foot_per_minute::abbreviation());
+        assert_eq!(
+            "standard cubic foot per minute",
+            ca::standard_cubic_foot_per_minute::singular());
+        assert_eq!(
+            "standard cubic feet per minute",
+            ca::standard_cubic_foot_per_minute::plural());
     }
 }
