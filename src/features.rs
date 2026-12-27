@@ -73,6 +73,47 @@ macro_rules! doc_example {
     };
 }
 
+/// Derive rkyv support for quantities in both built-in and downstream systems. Check the feature
+/// here so `system!` users do not need a matching feature or a direct dependency on rkyv.
+#[doc(hidden)]
+#[macro_export]
+#[cfg(feature = "rkyv")]
+macro_rules! rkyv_quantity {
+    (@debug $name:ident, $field:ident) => {
+        impl<D, U, V> $crate::lib::fmt::Debug for $name<D, U, V>
+        where
+            D: Dimension + ?Sized,
+            U: Units<V> + ?Sized,
+            V: $crate::num::Num + $crate::Conversion<V> + $crate::rkyv::Archive,
+            V::$field: $crate::lib::fmt::Debug,
+        {
+            fn fmt(&self, f: &mut $crate::lib::fmt::Formatter) -> $crate::lib::fmt::Result {
+                f.debug_struct(stringify!($name)).field("value", &self.value).finish()
+            }
+        }
+    };
+
+    ($item:item) => {
+        #[derive($crate::rkyv::Archive, $crate::rkyv::Serialize, $crate::rkyv::Deserialize)]
+        #[rkyv(crate = $crate::rkyv)]
+        $item
+
+        // Neither the dimension nor the base units need to implement Debug.
+        $crate::rkyv_quantity!(@debug ArchivedQuantity, Archived);
+        $crate::rkyv_quantity!(@debug QuantityResolver, Resolver);
+    };
+}
+
+/// Leave quantities unchanged when `uom` is compiled without the `rkyv` feature.
+#[doc(hidden)]
+#[macro_export]
+#[cfg(not(feature = "rkyv"))]
+macro_rules! rkyv_quantity {
+    ($item:item) => {
+        $item
+    };
+}
+
 /// Expands the given block of code when `uom` is compiled with the `serde` feature.
 #[doc(hidden)]
 #[macro_export]

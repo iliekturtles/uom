@@ -61,7 +61,7 @@
 //! ## Features
 //! `uom` has multiple `Cargo` features for controlling available underlying storage types, the
 //! inclusion of the pre-built [International System of Units][si] (SI), support for
-//! [Serde][serde], and `no_std` functionality. The features are described below. `f32`, `f64`,
+//! [Serde][serde] and [rkyv][rkyv], and `no_std` functionality. `f32`, `f64`,
 //! `std`, and `si` are enabled by default. Features can be cherry-picked by using the
 //! `--no-default-features` and `--features "..."` flags when compiling `uom` or specifying
 //! features in Cargo.toml:
@@ -81,6 +81,7 @@
 //!         "f32", "f64", # Floating point storage types.
 //!         "si", "std", # Built-in SI system and std library support.
 //!         "serde", # Serde support.
+//!         "rkyv", # Zero-copy archives (Rust 1.81+).
 //!     ]
 //! }
 //! ```
@@ -100,8 +101,15 @@
 //!    `uom` with `no_std`. Enabled by default.
 //!  * `serde` -- Feature to enable support for serialization and deserialization of quantities with
 //!    the [Serde][serde] crate. Disabled by default.
+//!  * `rkyv` -- Enable [rkyv][rkyv] 0.8 archives for quantities whose storage type supports rkyv.
+//!    Disabled by default. Requires Rust 1.81 or newer and works without `std` or a heap allocator.
+//!    The archived `value` is in the system's base units. The dimension and unit types are checked
+//!    at compile time. The bytes carry no unit tags, so readers must use the same quantity type.
+//!    On compilers that report an unknown layout in `COPY_OPTIMIZATION` (e.g. Rust 1.93), add
+//!    `#[rkyv(omit_bounds)]` to concrete quantity fields in a struct deriving `Archive`.
 //!
 //! [si]: https://jcgm.bipm.org/vim/en/1.16.html
+//! [rkyv]: https://rkyv.org/
 //! [serde]: https://serde.rs/
 //!
 //! ## Design
@@ -207,6 +215,9 @@ pub extern crate num_rational;
 #[cfg(feature = "complex-support")]
 pub extern crate num_complex;
 
+#[doc(hidden)]
+#[cfg(feature = "rkyv")]
+pub extern crate rkyv;
 #[doc(hidden)]
 #[cfg(feature = "serde")]
 pub extern crate serde_core as serde;

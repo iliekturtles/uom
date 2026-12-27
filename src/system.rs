@@ -184,6 +184,7 @@ macro_rules! system {
             fn plural() -> &'static str;
         }
 
+        $crate::rkyv_quantity! {
         /// Property of a phenomenon, body or substance, where the property has a magnitude that
         /// can be expressed as a number and a reference.
         ///
@@ -263,6 +264,7 @@ macro_rules! system {
 
             /// Quantity value stored in the base units for the quantity.
             pub value: V,
+        }
         }
 
         // Type alias for dimensions where all exponents of the factors are the given value.
