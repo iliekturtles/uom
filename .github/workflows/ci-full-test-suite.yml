@@ -30,7 +30,7 @@ jobs:
           key: ${{ runner.os }}-${{ steps.install-rust.outputs.cachekey }}
 
       - name: Test all crates
-        run: cargo test --workspace --all-targets --verbose --features "serde"
+        run: cargo test --workspace --all-targets --verbose --features "serde rkyv"
 
       - name: Test documentation
         run: cargo test --workspace --doc --verbose --features "serde"
